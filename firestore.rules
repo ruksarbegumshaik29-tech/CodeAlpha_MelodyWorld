@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAllowedLanguage(lang) {
+      return lang in ['Telugu', 'English', 'Hindi', 'Tamil', 'Malayalam', 'Kannada', 'Punjabi'];
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'photoURL', 'favoriteLanguage', 'totalPlays', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'photoURL', 'favoriteLanguage', 'totalPlays', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && data.photoURL is string
+        && data.photoURL.size() <= 500
+        && data.favoriteLanguage is string
+        && data.favoriteLanguage.size() <= 32
+        && isAllowedLanguage(data.favoriteLanguage)
+        && data.totalPlays is int
+        && data.totalPlays >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlaylist(data, userId, playlistId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'description', 'songIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'description', 'songIds', 'createdAt', 'updatedAt'])
+        && data.id is string
+        && isValidId(data.id)
+        && data.id == playlistId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.description is string
+        && data.description.size() <= 300
+        && data.songIds is list
+        && data.songIds.size() <= 200
+        && (data.songIds.size() == 0 || (data.songIds[0] is string && data.songIds[0].size() >= 1 && data.songIds[0].size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFavorite(data, userId, songId) {
+      return data.keys().hasAll(['songId', 'ownerId', 'createdAt'])
+        && data.keys().hasOnly(['songId', 'ownerId', 'createdAt'])
+        && data.songId is string
+        && isValidId(data.songId)
+        && data.songId == songId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRecentPlay(data, userId, songId) {
+      return data.keys().hasAll(['songId', 'ownerId', 'playedAt'])
+        && data.keys().hasOnly(['songId', 'ownerId', 'playedAt'])
+        && data.songId is string
+        && isValidId(data.songId)
+        && data.songId == songId
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.playedAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isVerifiedOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoURL', 'favoriteLanguage', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['totalPlays', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // Subcollection: /users/{userId}/playlists/{playlistId}
+      match /playlists/{playlistId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(playlistId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidPlaylist(incoming(), userId, playlistId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(playlistId)
+          && isValidPlaylist(incoming(), userId, playlistId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['songIds', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(playlistId);
+      }
+
+      // Subcollection: /users/{userId}/favorites/{songId}
+      match /favorites/{songId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(songId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && isValidFavorite(incoming(), userId, songId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(songId);
+      }
+
+      // Subcollection: /users/{userId}/recent/{songId}
+      match /recent/{songId} {
+        allow get: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(songId);
+        allow list: if isVerifiedOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && isValidRecentPlay(incoming(), userId, songId)
+          && incoming().playedAt == request.time;
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(songId)
+          && isValidRecentPlay(incoming(), userId, songId)
+          && incoming().songId == existing().songId
+          && incoming().ownerId == existing().ownerId
+          && incoming().playedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['playedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(songId);
+      }
+    }
+  }
+}

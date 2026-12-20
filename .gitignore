@@ -1,0 +1,38 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+backups/
+
+
+# Temporary and backup files
+.aistudio/
+backups/
+*.backup*
+*.before-*
+*_backup*
+public/MELODY_WORLD_FINAL_STABLE_BACKUP.tar.gz
+
+# Dependencies and build output
+node_modules/
+dist/
+.env
+
+# Temporary and backup files
+.aistudio/
+backups/
+*.backup*
+*.before-*
+*-backup*
+*_backup*
+public/MELODY_WORLD_FINAL_STABLE_BACKUP.tar.gz
+
+# Dependencies and secrets
+node_modules/
+dist/
+.env

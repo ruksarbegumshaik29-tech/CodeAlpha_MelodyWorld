@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #070710;
+  --bg-surface: #0e0f1c;
+  --bg-elevated: #15172b;
+  --bg-hover: #1d203a;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f5f6fb;
+  --text-secondary: #a8acc7;
+  --text-muted: #727794;
+  --accent-purple: #8b5cf6;
+  --accent-pink: #ec4899;
+  --accent-blue: #3b82f6;
+  --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 52%, #3b82f6 100%);
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom ambient canvas gradient (subtle, controlled 60-30-10) */
+.mw-ambient-backdrop {
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 0%, rgba(139, 92, 246, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 88% 8%, rgba(59, 130, 246, 0.14), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 55% 100%, rgba(236, 72, 153, 0.1), transparent 70%),
+    var(--bg-canvas);
+}
+
+.mw-gradient-text {
+  background: linear-gradient(135deg, #c4b5fd 0%, #f472b6 50%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mw-btn-glow {
+  background: var(--accent-gradient);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+  transition: transform 160ms var(--ease-settle), box-shadow 180ms var(--ease-settle), filter 160ms var(--ease-settle);
+}
+
+.mw-btn-glow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 28px rgba(236, 72, 153, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+  filter: brightness(1.06);
+}
+
+.mw-btn-glow:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.mw-btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  transition: background-color 160ms var(--ease-settle), border-color 160ms var(--ease-settle), transform 160ms var(--ease-settle);
+}
+
+.mw-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(196, 181, 253, 0.45);
+}
+
+.mw-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  transition: background-color 180ms var(--ease-settle), border-color 180ms var(--ease-settle), transform 180ms var(--ease-settle);
+}
+
+.mw-card-interactive:hover {
+  background: var(--bg-elevated);
+  border-color: rgba(139, 92, 246, 0.35);
+  transform: translateY(-2px);
+}
+
+.mw-card-interactive .mw-card-play {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms var(--ease-settle), transform 180ms var(--ease-settle);
+}
+
+.mw-card-interactive:hover .mw-card-play,
+.mw-card-interactive:focus-within .mw-card-play,
+.mw-card-interactive.is-playing .mw-card-play {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Custom Range Inputs for Seekbar & Volume */
+input[type='range'].mw-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 20px;
+}
+
+input[type='range'].mw-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #a855f7 0%,
+    #ec4899 var(--progress, 0%),
+    rgba(255, 255, 255, 0.14) var(--progress, 0%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+}
+
+input[type='range'].mw-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #ec4899;
+  margin-top: -4px;
+  box-shadow: 0 0 10px rgba(236, 72, 153, 0.65);
+  transition: transform 140ms var(--ease-settle);
+}
+
+input[type='range'].mw-range:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+input[type='range'].mw-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+input[type='range'].mw-range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #a855f7, #ec4899);
+}
+
+input[type='range'].mw-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #ec4899;
+}
+
+/* Spin animation for Now Playing Vinyl */
+@keyframes mw-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mw-vinyl-spin {
+  animation: mw-spin 18s linear infinite;
+  animation-play-state: paused;
+}
+
+.mw-vinyl-spin.is-playing {
+  animation-play-state: running;
+}
+
+/* Equalizer mini bars for active track row */
+@keyframes mw-eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.mw-eq-bar {
+  transform-origin: bottom;
+  animation: mw-eq-bounce 0.85s ease-in-out infinite;
+}
+
+/* Focus rings */
+:focus-visible {
+  outline: 2px solid #ec4899;
+  outline-offset: 2px;
+}
+
+/* Scrollbar refinement */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.45);
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

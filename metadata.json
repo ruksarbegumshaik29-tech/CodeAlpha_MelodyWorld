@@ -1,0 +1,6 @@
+{
+  "name": "MELODY WORLD",
+  "description": "Every Language. Every Mood. Every Melody. A premium multi-language music streaming web application with real audio playback, live visualizer, custom playlists, and MP3 uploads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
